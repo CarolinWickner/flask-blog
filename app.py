@@ -41,7 +41,8 @@ def add():
             'id': new_id,
             'author': request.form.get('author'),
             'title': request.form.get('title'),
-            'content': request.form.get('content')
+            'content': request.form.get('content'),
+            'likes': 0
         }
         blog_posts.append(new_post)
 
@@ -101,6 +102,24 @@ def update(post_id):
 
     # Else, it's a GET request, display the update.html page
     return render_template('update.html', post=post)
+
+
+@app.route('/like/<int:post_id>')
+def like(post_id):
+    with open('blog_posts.json', 'r', encoding='utf-8') as file:
+        blog_posts = json.load(file)
+
+    # Find the post with the given ID and add one like
+    for post in blog_posts:
+        if post['id'] == post_id:
+            post['likes'] += 1
+            break
+
+    # Save the updated posts
+    with open('blog_posts.json', 'w', encoding='utf-8') as file:
+        json.dump(blog_posts, file, indent=4, ensure_ascii=False)
+
+    return redirect(url_for('index'))
 
 
 if __name__ == '__main__':
